@@ -24,6 +24,7 @@ interface Props {
   onCopyAsCurl: () => void;
   onCopyAsJson: () => void;
   onExportFile: () => void;
+  onImportDetected: (text: string) => void;
   onSend: () => void;
 }
 
@@ -42,6 +43,7 @@ export function RequestPanel({
   onCopyAsCurl,
   onCopyAsJson,
   onExportFile,
+  onImportDetected,
   onSend,
 }: Props) {
   const [activeTab, setActiveTab] = useState<RequestTab>("params");
@@ -100,6 +102,7 @@ export function RequestPanel({
         onCopyAsCurl={onCopyAsCurl}
         onCopyAsJson={onCopyAsJson}
         onExportFile={onExportFile}
+        onImportDetected={onImportDetected}
         onSend={onSend}
       />
 

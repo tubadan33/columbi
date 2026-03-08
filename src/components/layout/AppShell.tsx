@@ -10,6 +10,12 @@ import { useWorkspaceStore } from "../../stores/workspaceStore";
 import { useCollectionStore } from "../../stores/collectionStore";
 import { useEnvironmentStore } from "../../stores/environmentStore";
 import { sendRequest, addRequestToCollection } from "../../lib/tauri";
+import { tabToCurl, parseCurl, isCurl } from "../../lib/curl";
+import { tabToJson, parseColumbiJson, isColumbiJson } from "../../lib/sharing";
+import { useToastStore } from "../../stores/toastStore";
+import { ImportDialog } from "../shared/ImportDialog";
+import type { ImportAction } from "../shared/ImportDialog";
+import type { ParsedRequest } from "../../lib/curl";
 import { homeDir, join } from "@tauri-apps/api/path";
 import type { CollectionItem } from "../../types";
 
@@ -40,6 +46,13 @@ export function AppShell() {
   const { fetchEnvironments } = useEnvironmentStore();
 
   const [sidebarVisible, setSidebarVisible] = useState(true);
+  const [pendingImport, setPendingImport] = useState<string | null>(null);
+  const [importPreference, setImportPreference] = useState<ImportAction | null>(() => {
+    const saved = localStorage.getItem("columbi-import-preference");
+    return saved as ImportAction | null;
+  });
+
+  const addToast = useToastStore((s) => s.addToast);
 
   // Auto-open workspace on startup
   useEffect(() => {
@@ -212,6 +225,120 @@ export function AppShell() {
     }
   }, [activeTab, activeTabId, setLoading, setResponse, setError]);
 
+  // Share actions
+  const handleCopyAsCurl = useCallback(() => {
+    if (!activeTab) return;
+    const curl = tabToCurl(activeTab);
+    navigator.clipboard.writeText(curl);
+    addToast("Copied as cURL");
+  }, [activeTab, addToast]);
+
+  const handleCopyAsJson = useCallback(() => {
+    if (!activeTab) return;
+    const json = tabToJson(activeTab);
+    navigator.clipboard.writeText(json);
+    addToast("Copied as JSON");
+  }, [activeTab, addToast]);
+
+  const handleExportFile = useCallback(() => {
+    if (!activeTab) return;
+    const json = tabToJson(activeTab);
+    navigator.clipboard.writeText(json);
+    addToast("JSON copied to clipboard");
+  }, [activeTab, addToast]);
+
+  // Import flow
+  const applyImport = useCallback(
+    (parsed: ParsedRequest, action: ImportAction) => {
+      if (action === "new_tab") {
+        const { openTab: open } = useRequestStore.getState();
+        open();
+        const allTabs = useRequestStore.getState().tabs;
+        const newTab = allTabs[allTabs.length - 1];
+        if (!newTab) return;
+        updateTab(newTab.id, {
+          method: parsed.method,
+          url: parsed.url,
+          useHttps: parsed.useHttps,
+          headers: parsed.headers,
+          bodyType: parsed.bodyType,
+          body: parsed.body,
+          formFields: parsed.formFields.length > 0 ? parsed.formFields : undefined,
+          auth: parsed.auth,
+          isDirty: true,
+        });
+      } else if (activeTabId) {
+        updateTab(activeTabId, {
+          method: parsed.method,
+          url: parsed.url,
+          useHttps: parsed.useHttps,
+          headers: parsed.headers,
+          bodyType: parsed.bodyType,
+          body: parsed.body,
+          formFields: parsed.formFields.length > 0 ? parsed.formFields : undefined,
+          auth: parsed.auth,
+          isDirty: true,
+        });
+      }
+    },
+    [activeTabId, updateTab]
+  );
+
+  const parseImportText = useCallback((text: string): ParsedRequest | null => {
+    if (isCurl(text)) {
+      return parseCurl(text);
+    }
+    if (isColumbiJson(text)) {
+      const envelope = parseColumbiJson(text);
+      if (envelope && envelope.type === "request") {
+        const d = envelope.data;
+        return {
+          method: d.method,
+          url: d.url,
+          useHttps: d.useHttps,
+          headers: d.headers,
+          auth: d.auth,
+          bodyType: d.bodyType,
+          body: d.body,
+          formFields: d.formFields,
+        };
+      }
+    }
+    return null;
+  }, []);
+
+  const handleImportDetected = useCallback(
+    (text: string) => {
+      if (importPreference) {
+        const parsed = parseImportText(text);
+        if (parsed) {
+          applyImport(parsed, importPreference);
+          addToast("Request imported");
+        }
+      } else {
+        setPendingImport(text);
+      }
+    },
+    [importPreference, parseImportText, applyImport, addToast]
+  );
+
+  const handleImportConfirm = useCallback(
+    (action: ImportAction, remember: boolean) => {
+      if (!pendingImport) return;
+      const parsed = parseImportText(pendingImport);
+      if (parsed) {
+        applyImport(parsed, action);
+        addToast("Request imported");
+      }
+      if (remember) {
+        setImportPreference(action);
+        localStorage.setItem("columbi-import-preference", action);
+      }
+      setPendingImport(null);
+    },
+    [pendingImport, parseImportText, applyImport, addToast]
+  );
+
   // Keyboard shortcuts
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -284,9 +411,10 @@ export function AppShell() {
                   onFormFieldsChange={(f) => setFormFields(activeTab.id, f)}
                   onAuthChange={(a) => setAuth(activeTab.id, a)}
                   onHttpsChange={(h) => setUseHttps(activeTab.id, h)}
-                  onCopyAsCurl={() => {}}
-                  onCopyAsJson={() => {}}
-                  onExportFile={() => {}}
+                  onCopyAsCurl={handleCopyAsCurl}
+                  onCopyAsJson={handleCopyAsJson}
+                  onExportFile={handleExportFile}
+                  onImportDetected={handleImportDetected}
                   onSend={handleSend}
                 />
               </div>
@@ -311,6 +439,13 @@ export function AppShell() {
       </div>
 
       <StatusBar />
+
+      {pendingImport && (
+        <ImportDialog
+          onConfirm={(action, remember) => handleImportConfirm(action, remember)}
+          onCancel={() => setPendingImport(null)}
+        />
+      )}
     </div>
   );
 }

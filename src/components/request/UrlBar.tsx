@@ -1,5 +1,7 @@
 import { MethodSelector } from "./MethodSelector";
 import { ShareButton } from "./ShareButton";
+import { isCurl } from "../../lib/curl";
+import { isColumbiJson } from "../../lib/sharing";
 import type { HttpMethod } from "../../types";
 
 interface Props {
@@ -13,6 +15,7 @@ interface Props {
   onCopyAsCurl: () => void;
   onCopyAsJson: () => void;
   onExportFile: () => void;
+  onImportDetected: (text: string) => void;
   onSend: () => void;
 }
 
@@ -27,12 +30,22 @@ export function UrlBar({
   onCopyAsCurl,
   onCopyAsJson,
   onExportFile,
+  onImportDetected,
   onSend,
 }: Props) {
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
       onSend();
     }
+  };
+
+  const handlePaste = (e: React.ClipboardEvent) => {
+    const text = e.clipboardData.getData("text");
+    if (isCurl(text) || isColumbiJson(text)) {
+      e.preventDefault();
+      onImportDetected(text);
+    }
+    // Otherwise let normal paste happen
   };
 
   // Strip protocol prefix for display if present
@@ -74,6 +87,7 @@ export function UrlBar({
           value={displayUrl}
           onChange={(e) => handleUrlInput(e.target.value)}
           onKeyDown={handleKeyDown}
+          onPaste={handlePaste}
           placeholder="Enter URL or paste cURL..."
           className="flex-1 h-full px-3 border-none outline-none text-sm"
           style={{
