@@ -39,7 +39,7 @@ export function TabBar({
           <div
             key={tab.id}
             onClick={() => onSelectTab(tab.id)}
-            className="flex items-center gap-2 px-3 h-full cursor-pointer text-xs select-none shrink-0 border-r"
+            className="flex items-center gap-2 px-3 h-full cursor-pointer text-xs select-none shrink-0 border-r transition-colors"
             style={{
               background: isActive ? "var(--bg-primary)" : "transparent",
               color: isActive ? "var(--text-primary)" : "var(--text-muted)",
@@ -47,6 +47,12 @@ export function TabBar({
               borderBottom: isActive
                 ? "2px solid var(--accent)"
                 : "2px solid transparent",
+            }}
+            onMouseEnter={(e) => {
+              if (!isActive) e.currentTarget.style.background = "var(--bg-hover)";
+            }}
+            onMouseLeave={(e) => {
+              if (!isActive) e.currentTarget.style.background = "transparent";
             }}
           >
             <span
@@ -77,11 +83,13 @@ export function TabBar({
 
       <button
         onClick={onNewTab}
-        className="px-3 h-full text-sm cursor-pointer border-none flex items-center"
+        className="px-3 h-full text-sm cursor-pointer border-none flex items-center transition-colors"
         style={{
           background: "transparent",
           color: "var(--text-muted)",
         }}
+        onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-hover)")}
+        onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
         title="New Tab (Ctrl+T)"
       >
         +

@@ -98,6 +98,12 @@ export function ResponsePanel({ result, loading, error }: Props) {
                     ? "2px solid var(--accent)"
                     : "2px solid transparent",
               }}
+              onMouseEnter={(e) => {
+                if (activeTab !== t.key) e.currentTarget.style.background = "var(--bg-hover)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = "transparent";
+              }}
             >
               {t.label}
             </button>

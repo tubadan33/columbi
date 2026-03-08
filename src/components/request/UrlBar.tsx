@@ -78,6 +78,8 @@ export function UrlBar({
             color: useHttps ? "var(--success)" : "var(--text-muted)",
             borderRight: "1px solid var(--border)",
           }}
+          onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-hover)")}
+          onMouseLeave={(e) => (e.currentTarget.style.background = "var(--bg-secondary)")}
           title={`Click to switch to ${useHttps ? "HTTP" : "HTTPS"}`}
         >
           {protocol}
@@ -108,6 +110,12 @@ export function UrlBar({
         style={{
           background: loading ? "var(--bg-hover)" : "var(--accent)",
           color: "var(--bg-primary)",
+        }}
+        onMouseEnter={(e) => {
+          if (!loading) e.currentTarget.style.opacity = "0.85";
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.opacity = "1";
         }}
       >
         {loading ? "Sending..." : "Send"}

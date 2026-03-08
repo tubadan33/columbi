@@ -25,15 +25,18 @@ export function StatusBar() {
           onChange={(e) =>
             setActiveEnvironment(e.target.value || null)
           }
-          className="px-1 py-0 text-[11px] rounded cursor-pointer border-none outline-none"
+          className="px-1 py-0 text-[11px] rounded cursor-pointer border-none outline-none appearance-none pr-4"
           style={{
             background: "var(--bg-surface)",
             color: activeEnv ? "var(--success)" : "var(--text-muted)",
+            backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath fill='%236c7086' d='M0 0l4 5 4-5z'/%3E%3C/svg%3E")`,
+            backgroundRepeat: "no-repeat",
+            backgroundPosition: "right 4px center",
           }}
         >
-          <option value="">No Environment</option>
+          <option value="" style={{ background: "var(--bg-surface)", color: "var(--text-muted)" }}>No Environment</option>
           {environments.map((env) => (
-            <option key={env.id} value={env.id}>
+            <option key={env.id} value={env.id} style={{ background: "var(--bg-surface)", color: "var(--text-primary)" }}>
               {env.name}
             </option>
           ))}

@@ -76,8 +76,10 @@ export function EnvironmentManager() {
         >
           <button
             onClick={() => setEditingEnv(null)}
-            className="text-xs cursor-pointer border-none"
+            className="text-xs cursor-pointer border-none transition-colors"
             style={{ background: "none", color: "var(--text-muted)" }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = "var(--text-primary)")}
+            onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-muted)")}
           >
             ← Back
           </button>
@@ -86,8 +88,10 @@ export function EnvironmentManager() {
           </span>
           <button
             onClick={handleSaveEdit}
-            className="text-xs cursor-pointer border-none px-2 py-0.5 rounded"
+            className="text-xs cursor-pointer border-none px-2 py-0.5 rounded transition-opacity"
             style={{ background: "var(--accent)", color: "var(--bg-primary)" }}
+            onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.85")}
+            onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
           >
             Save
           </button>
@@ -136,11 +140,13 @@ export function EnvironmentManager() {
           ))}
           <button
             onClick={addVariable}
-            className="mt-2 px-2 py-1 text-xs rounded cursor-pointer border-none"
+            className="mt-2 px-2 py-1 text-xs rounded cursor-pointer border-none transition-colors"
             style={{
               background: "var(--bg-surface)",
               color: "var(--text-secondary)",
             }}
+            onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-hover)")}
+            onMouseLeave={(e) => (e.currentTarget.style.background = "var(--bg-surface)")}
           >
             + Add Variable
           </button>
@@ -161,9 +167,11 @@ export function EnvironmentManager() {
         </span>
         <button
           onClick={() => setShowCreate(!showCreate)}
-          className="text-sm cursor-pointer border-none px-1"
+          className="text-sm cursor-pointer border-none px-1 transition-colors"
           style={{ background: "none", color: "var(--text-muted)" }}
           title="New Environment"
+          onMouseEnter={(e) => (e.currentTarget.style.color = "var(--text-primary)")}
+          onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-muted)")}
         >
           +
         </button>

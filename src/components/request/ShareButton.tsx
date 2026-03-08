@@ -30,6 +30,8 @@ export function ShareButton({ onCopyAsCurl, onCopyAsJson, onExportFile }: Props)
           background: "var(--bg-surface)",
           color: "var(--text-secondary)",
         }}
+        onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-hover)")}
+        onMouseLeave={(e) => (e.currentTarget.style.background = "var(--bg-surface)")}
         title="Share request"
       >
         Share
@@ -45,23 +47,29 @@ export function ShareButton({ onCopyAsCurl, onCopyAsJson, onExportFile }: Props)
         >
           <button
             onClick={() => { onCopyAsCurl(); setOpen(false); }}
-            className="w-full px-3 py-2 text-xs text-left cursor-pointer border-none"
+            className="w-full px-3 py-2 text-xs text-left cursor-pointer border-none transition-colors"
             style={{ background: "transparent", color: "var(--text-primary)" }}
+            onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-hover)")}
+            onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
           >
             Copy as cURL
           </button>
           <button
             onClick={() => { onCopyAsJson(); setOpen(false); }}
-            className="w-full px-3 py-2 text-xs text-left cursor-pointer border-none"
+            className="w-full px-3 py-2 text-xs text-left cursor-pointer border-none transition-colors"
             style={{ background: "transparent", color: "var(--text-primary)" }}
+            onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-hover)")}
+            onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
           >
             Copy as JSON
           </button>
           <div style={{ borderTop: "1px solid var(--border)", margin: "2px 0" }} />
           <button
             onClick={() => { onExportFile(); setOpen(false); }}
-            className="w-full px-3 py-2 text-xs text-left cursor-pointer border-none"
+            className="w-full px-3 py-2 text-xs text-left cursor-pointer border-none transition-colors"
             style={{ background: "transparent", color: "var(--text-primary)" }}
+            onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-hover)")}
+            onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
           >
             Export to file...
           </button>

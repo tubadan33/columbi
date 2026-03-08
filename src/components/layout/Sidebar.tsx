@@ -50,6 +50,8 @@ export function Sidebar({ onOpenRequest, onImport, onExportCollection }: Props) 
                   ? "2px solid var(--accent)"
                   : "2px solid transparent",
             }}
+            onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-hover)")}
+            onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
           >
             {t.label}
           </button>
@@ -59,8 +61,10 @@ export function Sidebar({ onOpenRequest, onImport, onExportCollection }: Props) 
       <div className="flex items-center justify-end px-2 py-1 border-b" style={{ borderColor: "var(--border)" }}>
         <button
           onClick={onImport}
-          className="text-[10px] px-2 py-0.5 rounded cursor-pointer border-none"
+          className="text-[10px] px-2 py-0.5 rounded cursor-pointer border-none transition-colors"
           style={{ background: "var(--bg-surface)", color: "var(--text-secondary)" }}
+          onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-hover)")}
+          onMouseLeave={(e) => (e.currentTarget.style.background = "var(--bg-surface)")}
         >
           Import
         </button>

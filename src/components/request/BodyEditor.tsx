@@ -71,6 +71,12 @@ export function BodyEditor({
                   ? "var(--bg-primary)"
                   : "var(--text-secondary)",
             }}
+            onMouseEnter={(e) => {
+              if (bodyType !== bt.value) e.currentTarget.style.background = "var(--bg-hover)";
+            }}
+            onMouseLeave={(e) => {
+              if (bodyType !== bt.value) e.currentTarget.style.background = "var(--bg-surface)";
+            }}
           >
             {bt.label}
           </button>

@@ -91,11 +91,13 @@ export function QueryParamsEditor({ params, onChange }: Props) {
       </table>
       <button
         onClick={addParam}
-        className="mt-2 px-3 py-1 text-xs rounded cursor-pointer border-none"
+        className="mt-2 px-3 py-1 text-xs rounded cursor-pointer border-none transition-colors"
         style={{
           background: "var(--bg-surface)",
           color: "var(--text-secondary)",
         }}
+        onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-hover)")}
+        onMouseLeave={(e) => (e.currentTarget.style.background = "var(--bg-surface)")}
       >
         + Add Parameter
       </button>

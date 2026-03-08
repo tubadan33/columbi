@@ -61,9 +61,11 @@ export function CollectionTree({ onOpenRequest, onExportCollection }: Props) {
         </span>
         <button
           onClick={() => setShowCreate(!showCreate)}
-          className="text-sm cursor-pointer border-none px-1"
+          className="text-sm cursor-pointer border-none px-1 transition-colors"
           style={{ background: "none", color: "var(--text-muted)" }}
           title="New Collection"
+          onMouseEnter={(e) => (e.currentTarget.style.color = "var(--text-primary)")}
+          onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-muted)")}
         >
           +
         </button>
