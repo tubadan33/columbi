@@ -1,0 +1,11 @@
+[package]
+name = "columbi-mcp"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "columbi-mcp"
+path = "src/main.rs"
+
+[dependencies]
+columbi-core = { path = "../core" }
