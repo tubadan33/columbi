@@ -9,11 +9,12 @@ import { useResponseStore } from "../../stores/responseStore";
 import { useWorkspaceStore } from "../../stores/workspaceStore";
 import { useCollectionStore } from "../../stores/collectionStore";
 import { useEnvironmentStore } from "../../stores/environmentStore";
-import { sendRequest, addRequestToCollection } from "../../lib/tauri";
+import { sendRequest, addRequestToCollection, getCollection } from "../../lib/tauri";
 import { tabToCurl, parseCurl, isCurl } from "../../lib/curl";
-import { tabToJson, parseColumbiJson, isColumbiJson } from "../../lib/sharing";
+import { tabToJson, collectionToJson, parseColumbiJson, isColumbiJson } from "../../lib/sharing";
 import { useToastStore } from "../../stores/toastStore";
 import { ImportDialog } from "../shared/ImportDialog";
+import { ImportTextDialog } from "../shared/ImportTextDialog";
 import type { ImportAction } from "../shared/ImportDialog";
 import type { ParsedRequest } from "../../lib/curl";
 import { homeDir, join } from "@tauri-apps/api/path";
@@ -46,6 +47,7 @@ export function AppShell() {
   const { fetchEnvironments } = useEnvironmentStore();
 
   const [sidebarVisible, setSidebarVisible] = useState(true);
+  const [showImportDialog, setShowImportDialog] = useState(false);
   const [pendingImport, setPendingImport] = useState<string | null>(null);
   const [importPreference, setImportPreference] = useState<ImportAction | null>(() => {
     const saved = localStorage.getItem("columbi-import-preference");
@@ -247,6 +249,17 @@ export function AppShell() {
     addToast("JSON copied to clipboard");
   }, [activeTab, addToast]);
 
+  const handleExportCollection = useCallback(async (collectionId: string) => {
+    try {
+      const collection = await getCollection(collectionId);
+      const json = collectionToJson(collection);
+      await navigator.clipboard.writeText(json);
+      addToast(`Collection "${collection.name}" copied to clipboard`);
+    } catch (err) {
+      addToast("Failed to export collection");
+    }
+  }, [addToast]);
+
   // Import flow
   const applyImport = useCallback(
     (parsed: ParsedRequest, action: ImportAction) => {
@@ -377,7 +390,7 @@ export function AppShell() {
         {/* Sidebar */}
         {sidebarVisible && (
           <div className="w-64 shrink-0 overflow-hidden">
-            <Sidebar onOpenRequest={handleOpenRequest} />
+            <Sidebar onOpenRequest={handleOpenRequest} onImport={() => setShowImportDialog(true)} onExportCollection={handleExportCollection} />
           </div>
         )}
 
@@ -444,6 +457,16 @@ export function AppShell() {
         <ImportDialog
           onConfirm={(action, remember) => handleImportConfirm(action, remember)}
           onCancel={() => setPendingImport(null)}
+        />
+      )}
+
+      {showImportDialog && (
+        <ImportTextDialog
+          onImportText={(text) => {
+            setShowImportDialog(false);
+            handleImportDetected(text);
+          }}
+          onClose={() => setShowImportDialog(false)}
         />
       )}
     </div>
